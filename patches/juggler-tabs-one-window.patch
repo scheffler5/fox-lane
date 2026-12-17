@@ -1,0 +1,28 @@
+--- a/juggler/TargetRegistry.js
++++ b/juggler/TargetRegistry.js
+@@ -579,11 +579,20 @@
+     args.appendElement(undefined); // 7
+     args.appendElement(Services.scriptSecurityManager.getSystemPrincipal()); // 8
+ 
+-    const window = Services.ww.openWindow(null, AppConstants.BROWSER_CHROME_URL, '_blank', features, args);
+-    await waitForWindowReady(window);
+-    if (window.gBrowser.browsers.length !== 1)
+-      throw new Error(`Unexpected number of tabs in the new window: ${window.gBrowser.browsers.length}`);
+-    const browser = window.gBrowser.browsers[0];
++    let window, browser;
++    const shared = Services.prefs.getBoolPref('juggler.tabs_in_one_window', false);
++    if (shared && this._sharedWindow && !this._sharedWindow.closed) {
++      window = this._sharedWindow;
++      const tab = window.gBrowser.addTab('about:blank', {userContextId: browserContext.userContextId, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()});
++      browser = tab.linkedBrowser;
++    } else {
++      window = Services.ww.openWindow(null, AppConstants.BROWSER_CHROME_URL, '_blank', features, args);
++      await waitForWindowReady(window);
++      if (window.gBrowser.browsers.length !== 1)
++        throw new Error(`Unexpected number of tabs in the new window: ${window.gBrowser.browsers.length}`);
++      browser = window.gBrowser.browsers[0];
++      if (shared) this._sharedWindow = window;
++    }
+     let target = this._browserToTarget.get(browser);
+     while (!target) {
+       // A tab that opens after its context is destroyed never gets a target.

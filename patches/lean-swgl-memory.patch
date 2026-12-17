@@ -1,0 +1,24 @@
+--- a/gfx/webrender_bindings/src/bindings.rs
++++ b/gfx/webrender_bindings/src/bindings.rs
+@@ -2242,7 +2242,11 @@
+         None
+     };
+ 
+-    let texture_cache_config = if is_main_window {
++    // Camoucat: nobody looks at the pixels, so the main window's 2048x2048 atlases
++    // (~16 MB each in RGBA8) are wasted memory. Use the same small configuration as
++    // secondary windows unless CAMOUCAT_WR_DEFAULT_TEXTURES restores the default.
++    let use_default_textures = is_main_window && std::env::var_os("CAMOUCAT_WR_DEFAULT_TEXTURES").is_some();
++    let texture_cache_config = if use_default_textures {
+         TextureCacheConfig::DEFAULT
+     } else {
+         TextureCacheConfig {
+@@ -2330,7 +2334,7 @@
+         texture_cache_config,
+         reject_software_rasterizer,
+         low_quality_pinch_zoom,
+-        max_shared_surface_size,
++        max_shared_surface_size: if std::env::var_os("CAMOUCAT_WR_DEFAULT_TEXTURES").is_some() { max_shared_surface_size } else { max_shared_surface_size.min(512) },
+         enable_dithering,
+         enable_yuv_overlay_stability,
+         limit_sdr_yuv_external_composites,

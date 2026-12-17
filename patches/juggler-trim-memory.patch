@@ -1,0 +1,24 @@
+--- a/juggler/protocol/BrowserHandler.js
++++ b/juggler/protocol/BrowserHandler.js
+@@ -234,6 +234,11 @@
+     await this._targetRegistry.browserContextForId(browserContextId).setVideoRecordingOptions(options);
+   }
+ 
++  ['Browser.trimMemory']() {
++    // Drop render caches and surfaces (same notification as about:memory "Minimize memory usage").
++    Services.obs.notifyObservers(null, 'memory-pressure', 'heap-minimize');
++  }
++
+   async ['Browser.setUserAgentOverride']({browserContextId, userAgent}) {
+     await this._targetRegistry.browserContextForId(browserContextId).setDefaultUserAgent(userAgent);
+   }
+--- a/juggler/protocol/Protocol.js
++++ b/juggler/protocol/Protocol.js
+@@ -278,6 +278,7 @@
+       }
+     },
+     'close': {},
++    'trimMemory': {},
+     'getInfo': {
+       returns: {
+         userAgent: t.String,
