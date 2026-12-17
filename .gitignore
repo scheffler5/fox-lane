@@ -1,0 +1,35 @@
+# internal log and local backups
+PLANO.md
+backups/
+
+# build outputs
+**/build*/
+obj-*/
+*.o
+foxlane
+
+# browser builds, bundles and archives (distributed through releases, not git)
+camoucat-bin
+*.so
+*.tar.*
+*.tgz
+*.zip
+
+# identities, launch options, results and logs (may contain local paths or data)
+opts*.json
+launch_opts*.json
+identities/
+results/
+*.log
+*.err
+
+# secrets and local tooling
+.env
+.env.*
+*.pem
+*.key
+.claude/
+.venv*/
+venv*/
+__pycache__/
+.DS_Store

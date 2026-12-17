@@ -1,0 +1,12 @@
+foxlane
+Copyright 2026 The foxlane authors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). This covers the daemon (daemon/),
+the media worker (media/), the benchmarks (bench/), its tools and the
+documentation (docs/, README.md).
+
+The files in patches/ are modifications of Mozilla Public License 2.0 source files (Firefox and
+Camoufox) and are licensed under MPL-2.0, not Apache-2.0. See patches/LICENSE.md.
+
+This project is not affiliated with or endorsed by Mozilla, or by the Camoufox project.
+Firefox is a trademark of the Mozilla Foundation.
