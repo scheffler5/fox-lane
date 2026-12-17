@@ -38,9 +38,25 @@ earlier, narrower measurements.
 Most of the gain is configuration and removing the driver. The rebuild alone saved little, and without
 link-time or profile-guided optimisation it is heavier in places than the official binary.
 
-## Stock Firefox
+## Chrome, Firefox and Safari
 
-Not measured yet.
+`bench/pageload.py`, one run of 96 loads (8 pages, 4 builds interleaved, 3 repetitions), all valid, same machine as
+above. Google Chrome 159.0.8154.107 and Mozilla Firefox 162.0.1. Sum over pages of the per-page median; "busy until"
+is the mean over pages. This measures loading a page in a browser with a fresh profile, without the daemon.
+
+| | Firefox | Chrome | Upstream release | LTO+PGO + prefs |
+|---|---|---|---|---|
+| PSS (MB) | 5281 | 4427 | 4644 | **3866** |
+| CPU (s, 20 s window) | 71.4 | **32.6** | 49.9 | 36.5 |
+| Busy until (s) | 8.5 | 15.5 | 5.0 | **2.4** |
+
+- Our build with prefs used 13% less memory than Chrome and **12% more CPU**. Against Firefox: 27% and 49% less.
+- The comparison with Chrome is not like for like: our prefs turn on tracking protection, so on ad-heavy pages (BBC)
+  there is less to load. On `about:blank` and the lighter pages, Chrome's CPU was equal or lower than ours.
+- Chrome runs with `--no-sandbox` (the benchmark runs as root), which may lower its memory and CPU slightly.
+- Chrome's long "busy until" is also seen on `about:blank`, so it is likely background work rather than page loading.
+
+**Safari: not measured.** It runs only on Apple systems, and these figures come from Linux.
 
 ## Against an agent's built-in tools
 
