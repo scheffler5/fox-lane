@@ -51,14 +51,20 @@ def browser_env(display, home):
 
 def run(binary, url, display, extra_prefs):
     profile = tempfile.mkdtemp(prefix="pl-")
+    if "chrom" in os.path.basename(binary):  # Chrome or Chromium; the sandbox is off because this runs as root
+        args = ["--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check", "--no-sandbox",
+                "--password-store=basic", "--ozone-platform=x11", url]
+    else:
+        args = ["--no-remote", "--profile", profile, url]
     with open(profile + "/user.js", "w") as f:
         for k, v in {**PREFS, **extra_prefs}.items():
             f.write(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n")
     os.makedirs(CG, exist_ok=True)
     before = cpu_s()
     env = browser_env(display, profile)
-    p = subprocess.Popen(["sh", "-c", f'echo $$ > {CG}/cgroup.procs; exec "$0" "$@"', binary,
-                          "--no-remote", "--profile", profile, url],
+    # Chrome asks systemd over D-Bus to move itself into its own cgroup, which would hide it from the measurement
+    env["DBUS_SESSION_BUS_ADDRESS"] = "disabled:"
+    p = subprocess.Popen(["sh", "-c", f'echo $$ > {CG}/cgroup.procs; exec "$0" "$@"', binary, *args],
                          env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     t0 = time.time()
     last, last_t, busy_until = before, t0, 0.0
